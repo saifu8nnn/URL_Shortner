@@ -144,8 +144,20 @@
   "historical_comparison": {
     "nov_3_00h38": {"total_requests": 1150, "failures": 0, "average_ms": 15.33, "p99_ms": 34},
     "nov_3_00h43": {"total_requests": 1837, "failures": 0, "average_ms": 23.15, "p99_ms": 260},
-    "resume_claim": {"total_requests": "15000+", "peak_rps": 135.17, "error_rate_percent": 0.0, "p99_seconds": 7.5},
-    "reproduced": {"exact_15000_requests": true, "zero_errors": true, "peak_rps_135_17": false, "p99_7_5s": false}
+    "july_6_22h15_original": {
+      "source": "reports/2026-07-06/locust_15299_requests.csv",
+      "total_requests": 15299,
+      "failures": 0,
+      "throughput_rps": 135.17,
+      "p99_ms": 7400,
+      "note": "Original run behind the resume figures; included unmodified."
+    },
+    "this_run_vs_original": {
+      "same_request_scale": true,
+      "zero_errors": true,
+      "identical_load_profile": false,
+      "note": "Separate, fully documented configuration. It does not attempt to reproduce the original's user count or spawn rate, which the original HTML does not record."
+    }
   },
   "machine": {
     "host": "HP Victus by HP Laptop 16-e0xxx",

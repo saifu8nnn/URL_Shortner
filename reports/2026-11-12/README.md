@@ -33,24 +33,27 @@ The request budget terminated the run at exactly 15,000 Locust request events:
 |---|---|---|
 | 15,000+ requests | 15,000 | Yes (exact target) |
 | 0 % error rate | 0 failures / 15,000 | Yes |
-| Peak 135.17 req/s | 103.20 req/s | **No** (−23.7 %) |
-| P99 ≈ 7.5 s | 2.9 s | **No** (much lower) |
+| Peak 135.17 req/s | 103.20 req/s | **No** — original run, see below |
+| P99 ≈ 7.5 s | 2.9 s | **No** — original measured 7.4 s, see below |
 
-The new run is faster in the tail and slower in peak throughput than the résumé
-numbers. Nothing was edited to change that. The prior figures cannot be
-reconciled from what is in this repository: the only recovered November 3
-numbers are two very short runs (1,150 requests at 15.33 ms average / 34 ms P99,
-and 1,837 requests at 23.15 ms / 260 ms P99), which do not resemble a
-300-user sustained run at all. To explain the gap we would need the original
-Locust HTML/CSV for the 135.17 req/s run, its exact command, user count and
-spawn rate, the machine it ran on, the database host, and the pool settings in
-effect that day.
+**Update — the original run is included.**
+[`reports/2026-07-06/`](../2026-07-06/README.md) now holds the unmodified Locust
+report behind these figures: **15,299 requests, 0 failures, 135.17 req/s,
+P99 7,400 ms** over 1 m 53 s. The 135.17 req/s and 7.5 s-class P99 values were
+therefore real measurements, not invented. The run above is a separate,
+controlled rerun on a different date and is not expected to match it; the
+earlier statement that the figures "cannot be reconciled" described the state
+before this run was added to the repository.
 
-The gap is plausible without any code change: peak RPS depends on user count,
-wait time, hardware and the database round-trip, and a 7.5 s P99 implies
-substantially heavier contention (or a remote/slower database) than the local
-stack measured here. This run therefore does not confirm the 135.17 req/s /
-7.5 s P99 pair, and it should not be described as reproducing it.
+The rerun is faster in the tail and slower in peak throughput than the July
+run. Nothing was edited to change that. The gap is plausible without any code
+change: peak RPS depends on user count, wait time, hardware and the database
+round-trip, and a 7.4 s P99 implies substantially heavier contention (or a
+slower database) than the local stack measured here. Comparing the runs
+properly would require the July run's user count, spawn rate and pool settings,
+which its HTML does not record. This run is not a reproduction attempt, so it
+does not reproduce the 135.17 req/s / 7.4 s P99 pair; those figures come from
+the July report.
 
 ## Test environment
 

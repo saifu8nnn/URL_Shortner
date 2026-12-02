@@ -42,6 +42,42 @@ Dockerfile
 requirements.txt
 ```
 
+## Load Testing & Database Bottleneck Analysis (Locust)
+
+Two runs bracket the investigation: the original high-load Locust run, and a
+controlled rerun with database-level instrumentation.
+
+| Metric | Original run (2026-07-06) | Instrumented rerun (2026-11-12) |
+| :--- | :--- | :--- |
+| **Total Requests** | `15,299` | `15,000` |
+| **Throughput** | `135.17 RPS` | `90.93 RPS` avg (`103.20` peak) |
+| **Failure Rate** | `0.00%` (0 failures) | `0.00%` (0 failures) |
+| **Median Latency** | `3,400 ms` | `1,200 ms` |
+| **P99 Latency** | `7,400 ms` | `2,900 ms` |
+| **Max Latency** | `8,648 ms` | `4,352 ms` |
+
+- **The problem was latency, not errors.** The original run completed 15,299
+  requests with zero HTTP failures, but median latency was 3.4 s and P99 was
+  7.4 s. Nothing was failing; everything was queueing below the HTTP layer.
+- **Profiling went to PostgreSQL, not to guesswork.** The rerun sampled
+  `pg_stat_activity` and Docker stats 39 times (`pool_monitor.csv`) and captured
+  157 wait-event samples (`diagnostics/wait_events.csv`). Of 1,049
+  active-session samples, **900 were `Lock/transactionid`**; only 62 were CPU.
+- **Root cause:** every redirect executes `url_entry.clicks += 1; db.commit()`
+  ([`app/api/routes.py:85-87`](app/api/routes.py)), so all redirects serialize
+  on an `UPDATE` of the same row. That row lock is the dominant measured
+  blocker.
+- **Pool caveat:** the pool did reach its 30-connection ceiling (32 total
+  sessions, 24 active), but no `QueuePool` timeout or 5xx occurred and checkout
+  wait time was not measured. The evidence therefore does **not** prove
+  pool-checkout starvation; it shows pool saturation was investigated while
+  row-level lock contention was the dominant measured wait.
+
+Full write-ups: [`reports/2026-07-06/README.md`](reports/2026-07-06/README.md)
+(original run and its limits) and [`reports/2026-11-12/README.md`](reports/2026-11-12/README.md)
+(pool monitor, wait-event analysis, environment, reproduction commands).
+Claim-by-claim mapping to artifacts: [`reports/EVIDENCE.md`](reports/EVIDENCE.md).
+
 ## Getting Started
 
 ### 1. Clone and configure
